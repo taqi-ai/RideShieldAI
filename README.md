@@ -1,6 +1,36 @@
+<img src="web/public/brand/og-image.jpg" alt="RideShield AI" width="720">
+
 # RideShield AI
 
-AI helmet detection for road safety. The repository keeps both versions of the product, which share the same trained model family (classes `helmet` and `nohelmet`):
+**Real-time helmet detection for two-wheeler riders.** Custom-trained YOLO models that run on the edge: fully inside the browser (WebGPU / WebAssembly, no frame ever leaves the device) and as an offline Windows app with alerts and logs.
+
+**Live demo: [rideshield-ai.vercel.app](https://rideshield-ai.vercel.app)** · **Windows app: [Releases](https://github.com/taqi-ai/RideShieldAI/releases)**
+
+> **1st Prize, InnovateX 2026** (Chandigarh University, Uttar Pradesh with Grant Thornton Bharat, 38 teams) and **3rd place, Sci Fusion Nexus 2026**. I led the AI/ML pipeline: dataset preparation in Roboflow, YOLO training and model optimisation.
+
+## Highlights
+
+- **Custom dataset:** about 700 images annotated in Roboflow (`helmet` / `nohelmet`); YOLO11 trained and improved over a YOLOv8 baseline.
+- **Three models shipped:** YOLO26n (5.1 MiB, default on the web), YOLOv8s and YOLO11m, switchable at runtime.
+- **Privacy by design:** the web app runs ONNX Runtime Web on WebGPU with a WebAssembly fallback. There is no inference server.
+- **Offline desktop app:** PyQt6 instrument-cluster UI, camera alerts with snapshots and spoken warnings, SQLite event logs, packaged with PyInstaller.
+
+**Tech stack:** Python · Ultralytics YOLO (v8 / 11 / 26) · PyTorch · Roboflow · OpenCV · ONNX Runtime Web · WebGPU · TypeScript · Vite · PyQt6 · SQLite
+
+## Architecture
+
+```
+Roboflow dataset ──▶ Ultralytics training ──▶ .pt weights (models/)
+                                                │
+                     ┌──────────────────────────┴───────────────────────┐
+                     ▼                                                  ▼
+        ONNX export (web/public/models)                    Desktop app (main.py, src/)
+        Browser: ONNX Runtime Web                          Ultralytics on local CPU/GPU
+        WebGPU ▸ WASM fallback, webcam or video            camera ▸ alerts ▸ SQLite log
+        hosted free on Vercel, no backend                  packaged with PyInstaller
+```
+
+The repository keeps both versions of the product, which share the same trained model family:
 
 | Part | Folder | What it is |
 |---|---|---|
@@ -90,10 +120,9 @@ All three weights in `models/` have the classes `helmet` and `nohelmet`, and all
 
 Out of the box the website and the desktop app use different models, so their results can differ. Pick the same model in both to compare. The two bigger ONNX files are over Cloudflare Pages Free's 25 MiB file limit; they are fine on Vercel (see `web/DEPLOYMENT.md`).
 
-## Things to decide before going public
+## Licence
 
-- **Licence:** Ultralytics YOLO is AGPL-3.0 (or a paid enterprise licence). Publishing the weights and a site built on them carries obligations. No licence text in this repository has been changed.
-- **Private data:** `database/rideshield.db` is tracked in git even though `*.db` is in `.gitignore`, and `assets/captures/` holds photos of people. Review both first.
+Detection uses Ultralytics YOLO, which is AGPL-3.0 (or a paid enterprise licence). Publishing the weights and a site built on them carries the same obligations.
 
 ## Project skills
 
